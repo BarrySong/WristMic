@@ -18,9 +18,17 @@
   <p>把 Apple Watch 麦克风接入 Mac，Typeless、OpenLess 等语音应用即可直接使用。</p>
 </div>
 
-## 从手腕到语音应用
+## 架构图
 
 <img src="docs/diagrams/wristmic-user-flow.svg" alt="从 Apple Watch 安装、配对，到 Mac 语音应用选择 WristMic 麦克风的流程图" width="100%">
+
+## 获取与使用
+
+1. 从 App Store 安装 Apple Watch 版，从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
+2. 将 Apple Watch 和 Mac 接入同一局域网。在手表上查找并选择 Mac，再在 Mac 端确认配对。
+3. 在手表上轻点“开始收音”，然后在 macOS 声音设置或 Typeless、OpenLess 等需要麦克风的应用中选择 WristMic 麦克风。
+
+如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 **发布渠道**：Apple Watch 版上架 App Store；Mac 版安装包通过本仓库的 GitHub Releases 发布。
 
@@ -45,14 +53,6 @@
 - 首次安装 Mac 音频驱动需要管理员授权
 
 Typeless、OpenLess 等应用需要支持选择 macOS 麦克风输入。若应用没有“系统默认输入”选项，请在应用自身的音频设置中选择 WristMic 输入设备。
-
-## 获取与使用
-
-1. 从 App Store 安装 Apple Watch 版，从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
-2. 将 Apple Watch 和 Mac 接入同一局域网。在手表上查找并选择 Mac，再在 Mac 端确认配对。
-3. 在手表上轻点“开始收音”，然后在 macOS 声音设置或 Typeless、OpenLess 等需要麦克风的应用中选择 WristMic 麦克风。
-
-如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 ## 常见问题
 
