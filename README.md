@@ -3,7 +3,7 @@
 <div align="center">
   <img src="Sources/Mac/Assets.xcassets/AppIcon.appiconset/Icon-512.png" alt="WristMic 图标" width="112">
   <p><strong>把 Apple Watch 变成 Mac 的系统麦克风。</strong></p>
-  <p>让 Typeless、OpenLess 和其他支持 macOS 麦克风输入的语音应用，直接使用手表收进来的声音。</p>
+  <p>让 Typeless、OpenLess 和其他应用，直接把手表当成麦克风。</p>
   <p><em>Turn your Apple Watch into a system microphone for Mac.</em></p>
 </div>
 
