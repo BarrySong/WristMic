@@ -1,0 +1,687 @@
+// !$*UTF8*$!
+{
+	classes = {
+	};
+	objectVersion = "56";
+	archiveVersion = "1";
+	objects = {
+		A5AC2C8A7D91561EA9221A63 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"5B4E7E0429555F4492D63A31",
+				"99823E23D1BF5D45BE32A5D1",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		CCF36ECE98C8561297DAAE34 = {
+			path = "WatchModel.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		0AC5F17FD8725908A43DEC34 = {
+			path = "Watch";
+			isa = "PBXGroup";
+			children = (
+				"E569A82BEE47520D9B09857C",
+				"C9FDC25B709B5EBD9B77C427",
+				"F1DC2A5B22FC5563AAB04A5D",
+				"CCF36ECE98C8561297DAAE34",
+				"A64A5A30375D5571B4BF513E",
+				"F9C716DB22CB56FB860C5746",
+			);
+			sourceTree = "<group>";
+		};
+		3ABB0D10A5AD5874B1DFE6CD = {
+			isa = "PBXBuildFile";
+			fileRef = "259E47BF7197523C9E66EBBE";
+		};
+		C7885E43091B52C4B2F3D92E = {
+			productType = "com.apple.product-type.bundle";
+			productReference = "C3B27526EB065AA6B5FC5C8D";
+			buildConfigurationList = "BC975B1AD73D55219B24D1E2";
+			productName = "WristMicAudio";
+			isa = "PBXNativeTarget";
+			buildPhases = (
+				"757C08977EC25610BE525E42",
+				"D7ED95814F115F4183731F98",
+				"85E98656A4035E3BB25C6110",
+			);
+			dependencies = (
+			);
+			name = "WristMicAudio";
+			buildRules = (
+			);
+		};
+		BAD072148ED956C09E9AABF6 = {
+			path = "Info.plist";
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.xml";
+			sourceTree = "<group>";
+		};
+		C1A345FF30C156F7A7598A50 = {
+			isa = "PBXBuildFile";
+			fileRef = "3B78F5FD657854A3BE26D7FC";
+		};
+		E569A82BEE47520D9B09857C = {
+			path = "Assets.xcassets";
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder.assetcatalog";
+			sourceTree = "<group>";
+		};
+		684538FC6996517D8C9BDB73 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				INFOPLIST_FILE = "Sources/Mac/Info.plist";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				GENERATE_INFOPLIST_FILE = "NO";
+				SUPPORTED_PLATFORMS = "macosx";
+				CODE_SIGN_STYLE = "Automatic";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				SDKROOT = "macosx";
+				PRODUCT_NAME = "WristMicMac";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.mac";
+				SWIFT_VERSION = "5.0";
+			};
+		};
+		3DB21F16C67852A89D587EBA = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		A64A5A30375D5571B4BF513E = {
+			path = "WristMicWatch.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		260E501666325B879EE1CC77 = {
+			isa = "PBXBuildFile";
+			fileRef = "259E47BF7197523C9E66EBBE";
+		};
+		D7ED95814F115F4183731F98 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"D2814A9CCA295DCD85662760",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		2F84E1A2CE425E8B86406845 = {
+			path = "WristMicMac.app";
+			isa = "PBXFileReference";
+			includeInIndex = "0";
+			explicitFileType = "wrapper.application";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		85E98656A4035E3BB25C6110 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		5F1364D4F1A15A2BA554EDC0 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				TARGETED_DEVICE_FAMILY = "4";
+				INFOPLIST_FILE = "Sources/Watch/Info.plist";
+				SKIP_INSTALL = "NO";
+				GENERATE_INFOPLIST_FILE = "NO";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				CODE_SIGN_STYLE = "Automatic";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				SWIFT_VERSION = "5.0";
+				PRODUCT_NAME = "WristMicWatch";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.watch.watchkitapp";
+				SDKROOT = "watchos";
+				WATCHOS_DEPLOYMENT_TARGET = "10.0";
+			};
+		};
+		3A9F89C6055E5A2AADEA5500 = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		AD699A092D105445813A7058 = {
+			buildConfigurationList = "D623D2A0C1BB5418A90F7676";
+			projectDirPath = "";
+			projectRoot = "";
+			knownRegions = (
+				"zh_CN",
+				"en",
+				"Base",
+			);
+			isa = "PBXProject";
+			compatibilityVersion = "Xcode 14.0";
+			productRefGroup = "CC1D35F889A551A3BD970009";
+			mainGroup = "31628F54EE1259E5ABC2BBFB";
+			developmentRegion = "zh_CN";
+			attributes = {
+				LastUpgradeCheck = "2720";
+			};
+			targets = (
+				"6C4D3CC8CF745A86B059274E",
+				"F0C6E0D12A355C459ECB38EC",
+				"C7885E43091B52C4B2F3D92E",
+			);
+		};
+		1832A0641D315FC498AB27D0 = {
+			isa = "PBXBuildFile";
+			fileRef = "1EB2AE1F061C5403AE805278";
+		};
+		1CA6C5B2B0635BAC94A288AA = {
+			isa = "PBXBuildFile";
+			fileRef = "03FC9403B5DC54258E513A92";
+		};
+		F1DC2A5B22FC5563AAB04A5D = {
+			path = "Info.plist";
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.xml";
+			sourceTree = "<group>";
+		};
+		390E68B19D7D5C2BA0EE2CA8 = {
+			isa = "PBXBuildFile";
+			fileRef = "F73E84ED20D85C06BFA8E721";
+		};
+		70075B1E256A5398A38870D5 = {
+			isa = "PBXBuildFile";
+			fileRef = "6B45069173AB537591F31EA6";
+		};
+		CC1D35F889A551A3BD970009 = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = (
+				"2F84E1A2CE425E8B86406845",
+				"5EEDD77AA33456DF85E3B6AF",
+				"C3B27526EB065AA6B5FC5C8D",
+			);
+			sourceTree = "<group>";
+		};
+		31628F54EE1259E5ABC2BBFB = {
+			isa = "PBXGroup";
+			sourceTree = "<group>";
+			children = (
+				"7634599207F45D8EAAA947E7",
+				"B0EC9439B26F5B2C9FBBBECD",
+				"CC1D35F889A551A3BD970009",
+			);
+		};
+		E6C8AB1A57425889A1AF36F4 = {
+			isa = "PBXBuildFile";
+			fileRef = "A64A5A30375D5571B4BF513E";
+		};
+		27192539D2D955019062C375 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				INFOPLIST_FILE = "Sources/Mac/Info.plist";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				GENERATE_INFOPLIST_FILE = "NO";
+				SUPPORTED_PLATFORMS = "macosx";
+				CODE_SIGN_STYLE = "Automatic";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				SDKROOT = "macosx";
+				PRODUCT_NAME = "WristMicMac";
+				ENABLE_HARDENED_RUNTIME = "YES";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.mac";
+				SWIFT_VERSION = "5.0";
+			};
+		};
+		176D30CE67CC5C7CB8D2D232 = {
+			path = "System/Library/Frameworks/CoreFoundation.framework";
+			isa = "PBXFileReference";
+			name = "CoreFoundation.framework";
+			lastKnownFileType = "wrapper.framework";
+			sourceTree = "SDKROOT";
+		};
+		D58124AC77264822A6D80221 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "MacViews.swift";
+			sourceTree = "<group>";
+		};
+		D58124AC77264822A6D80222 = {
+			isa = "PBXBuildFile";
+			fileRef = "D58124AC77264822A6D80221";
+		};
+		F73E84ED20D85C06BFA8E721 = {
+			path = "WristMicMac.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		6C4D3CC8CF745A86B059274E = {
+			productType = "com.apple.product-type.application";
+			productReference = "2F84E1A2CE425E8B86406845";
+			buildConfigurationList = "73C3BDB841675465AB4A11ED";
+			productName = "WristMicMac";
+			isa = "PBXNativeTarget";
+			buildPhases = (
+				"445B262985E652759E070032",
+				"3A9F89C6055E5A2AADEA5500",
+				"A5AC2C8A7D91561EA9221A63",
+			);
+			dependencies = (
+			);
+			name = "WristMicMac";
+			buildRules = (
+			);
+		};
+		F1930C7189D05CC1A0B03E0D = {
+			isa = "PBXBuildFile";
+			fileRef = "F9C716DB22CB56FB860C5746";
+		};
+		69592520C13D503793D7D2DF = {
+			path = "Link.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		83ABD8F3E8295048B03C6BD2 = {
+			isa = "PBXBuildFile";
+			fileRef = "69592520C13D503793D7D2DF";
+		};
+		757C08977EC25610BE525E42 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"EF97CF9772B754B197321208",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		B0EC9439B26F5B2C9FBBBECD = {
+			isa = "PBXGroup";
+			name = "Frameworks";
+			children = (
+				"176D30CE67CC5C7CB8D2D232",
+			);
+			sourceTree = "<group>";
+		};
+		6B45069173AB537591F31EA6 = {
+			path = "Pairing.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		89F590E6AEBF55E1B1D1E93D = {
+			path = "Mac";
+			isa = "PBXGroup";
+			children = (
+				"D58124AC77264822A6D80221",
+				"BD38367B693E55098960E28F",
+				"1EB2AE1F061C5403AE805278",
+				"BAD072148ED956C09E9AABF6",
+				"936138C8F5315776A6D66ED9",
+				"83E72CE327225DDFB21E9ABE",
+				"F73E84ED20D85C06BFA8E721",
+				"3B78F5FD657854A3BE26D7FC",
+				"E7A19C15750B5634882B6361",
+			);
+			sourceTree = "<group>";
+		};
+		FB9681F3370E5AB48D1444B9 = {
+			path = "WristMicDriver.c";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.c.c";
+			sourceTree = "<group>";
+		};
+		D2814A9CCA295DCD85662760 = {
+			isa = "PBXBuildFile";
+			fileRef = "176D30CE67CC5C7CB8D2D232";
+		};
+		05D27DF2A0E35A7585742CEE = {
+			isa = "PBXBuildFile";
+			fileRef = "83E72CE327225DDFB21E9ABE";
+		};
+		BB2C74DE00A85130854EDEB6 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				INFOPLIST_FILE = "Sources/Driver/Info.plist";
+				SKIP_INSTALL = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				INSTALL_PATH = "/Library/Audio/Plug-Ins/HAL";
+				GCC_C_LANGUAGE_STANDARD = "c17";
+				GENERATE_INFOPLIST_FILE = "NO";
+				WRAPPER_EXTENSION = "driver";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				SUPPORTED_PLATFORMS = "macosx";
+				CODE_SIGN_STYLE = "Automatic";
+				SDKROOT = "macosx";
+				MACH_O_TYPE = "mh_bundle";
+				SWIFT_VERSION = "5.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.audio.driver";
+				PRODUCT_NAME = "WristMicAudio";
+			};
+		};
+		EF97CF9772B754B197321208 = {
+			isa = "PBXBuildFile";
+			fileRef = "FB9681F3370E5AB48D1444B9";
+		};
+		067EDD3E60FF5C6CB20DD7DD = {
+			path = "Shared";
+			isa = "PBXGroup";
+			children = (
+				"69592520C13D503793D7D2DF",
+				"259E47BF7197523C9E66EBBE",
+				"6B45069173AB537591F31EA6",
+				"03FC9403B5DC54258E513A92",
+			);
+			sourceTree = "<group>";
+		};
+		F9C716DB22CB56FB860C5746 = {
+			path = "WatchPairing.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		445B262985E652759E070032 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"D58124AC77264822A6D80222",
+				"06645099D078529784F21C38",
+				"3ABB0D10A5AD5874B1DFE6CD",
+				"1832A0641D315FC498AB27D0",
+				"43ECF8A640E256C3B8AF8518",
+				"05D27DF2A0E35A7585742CEE",
+				"390E68B19D7D5C2BA0EE2CA8",
+				"5357609AAD4A570CACE82604",
+				"C1A345FF30C156F7A7598A50",
+				"1CA6C5B2B0635BAC94A288AA",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		EB80181462575B9F80629483 = {
+			path = "Info.plist";
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.xml";
+			sourceTree = "<group>";
+		};
+		BC975B1AD73D55219B24D1E2 = {
+			isa = "XCConfigurationList";
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			buildConfigurations = (
+				"A0E091A8C7ED5444943332BF",
+				"BB2C74DE00A85130854EDEB6",
+			);
+		};
+		03FC9403B5DC54258E513A92 = {
+			path = "LanDiscovery.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		EA08E0725B8C59838F6CAF49 = {
+			path = "Driver";
+			isa = "PBXGroup";
+			children = (
+				"EB80181462575B9F80629483",
+				"FB9681F3370E5AB48D1444B9",
+			);
+			sourceTree = "<group>";
+		};
+		7634599207F45D8EAAA947E7 = {
+			path = "Sources";
+			isa = "PBXGroup";
+			children = (
+				"067EDD3E60FF5C6CB20DD7DD",
+				"0AC5F17FD8725908A43DEC34",
+				"89F590E6AEBF55E1B1D1E93D",
+				"EA08E0725B8C59838F6CAF49",
+			);
+			sourceTree = "<group>";
+		};
+		D623D2A0C1BB5418A90F7676 = {
+			isa = "XCConfigurationList";
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			buildConfigurations = (
+				"F7909AE377F457DAB55DD094",
+				"4D4B207598CD581F89EBDF40",
+			);
+		};
+		BD38367B693E55098960E28F = {
+			path = "Assets.xcassets";
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder.assetcatalog";
+			sourceTree = "<group>";
+		};
+		5357609AAD4A570CACE82604 = {
+			isa = "PBXBuildFile";
+			fileRef = "6B45069173AB537591F31EA6";
+		};
+		BA3E41EB91065B4BAEF6347D = {
+			isa = "PBXBuildFile";
+			fileRef = "03FC9403B5DC54258E513A92";
+		};
+		C9FDC25B709B5EBD9B77C427 = {
+			path = "Capture.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		3B78F5FD657854A3BE26D7FC = {
+			path = "PairingServer.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		1EB2AE1F061C5403AE805278 = {
+			path = "DriverClient.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		612AB04C65CC5D0BB0074803 = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"83ABD8F3E8295048B03C6BD2",
+				"260E501666325B879EE1CC77",
+				"155CB3B87F105D01977FE3E5",
+				"6C1D8534D2AE5FD58AC1FBEA",
+				"E6C8AB1A57425889A1AF36F4",
+				"70075B1E256A5398A38870D5",
+				"F1930C7189D05CC1A0B03E0D",
+				"BA3E41EB91065B4BAEF6347D",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		6C1D8534D2AE5FD58AC1FBEA = {
+			isa = "PBXBuildFile";
+			fileRef = "CCF36ECE98C8561297DAAE34";
+		};
+		5B4E7E0429555F4492D63A31 = {
+			isa = "PBXBuildFile";
+			fileRef = "BD38367B693E55098960E28F";
+		};
+		936138C8F5315776A6D66ED9 = {
+			path = "MacModel.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		785434E7D1D15B869120DF70 = {
+			isa = "PBXBuildFile";
+			fileRef = "E569A82BEE47520D9B09857C";
+		};
+		06645099D078529784F21C38 = {
+			isa = "PBXBuildFile";
+			fileRef = "69592520C13D503793D7D2DF";
+		};
+		F0C6E0D12A355C459ECB38EC = {
+			productType = "com.apple.product-type.application";
+			productReference = "5EEDD77AA33456DF85E3B6AF";
+			buildConfigurationList = "EB7E6FCD0DE95853800083A5";
+			productName = "WristMicWatch";
+			isa = "PBXNativeTarget";
+			buildPhases = (
+				"612AB04C65CC5D0BB0074803",
+				"3DB21F16C67852A89D587EBA",
+				"0795F46D8C5C51ABA4B32088",
+			);
+			dependencies = (
+			);
+			name = "WristMicWatch";
+			buildRules = (
+			);
+		};
+		259E47BF7197523C9E66EBBE = {
+			path = "Wire.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		F7909AE377F457DAB55DD094 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				CLANG_ENABLE_MODULES = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_WARN_ABOUT_RETURN_TYPE = "YES";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+			};
+		};
+		A0E091A8C7ED5444943332BF = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				INFOPLIST_FILE = "Sources/Driver/Info.plist";
+				SKIP_INSTALL = "YES";
+				CODE_SIGN_IDENTITY = "-";
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				INSTALL_PATH = "/Library/Audio/Plug-Ins/HAL";
+				GCC_C_LANGUAGE_STANDARD = "c17";
+				GENERATE_INFOPLIST_FILE = "NO";
+				WRAPPER_EXTENSION = "driver";
+				GCC_SYMBOLS_PRIVATE_EXTERN = "YES";
+				SUPPORTED_PLATFORMS = "macosx";
+				CODE_SIGN_STYLE = "Automatic";
+				SDKROOT = "macosx";
+				MACH_O_TYPE = "mh_bundle";
+				SWIFT_VERSION = "5.0";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.audio.driver";
+				PRODUCT_NAME = "WristMicAudio";
+			};
+		};
+		4D4B207598CD581F89EBDF40 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				GCC_WARN_UNUSED_VARIABLE = "YES";
+				GCC_WARN_ABOUT_RETURN_TYPE = "YES";
+				CLANG_ENABLE_MODULES = "YES";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+		};
+		155CB3B87F105D01977FE3E5 = {
+			isa = "PBXBuildFile";
+			fileRef = "C9FDC25B709B5EBD9B77C427";
+		};
+		0795F46D8C5C51ABA4B32088 = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = "2147483647";
+			files = (
+				"785434E7D1D15B869120DF70",
+			);
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		73C3BDB841675465AB4A11ED = {
+			isa = "XCConfigurationList";
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			buildConfigurations = (
+				"27192539D2D955019062C375",
+				"684538FC6996517D8C9BDB73",
+			);
+		};
+		87B9248A669C59ECAAD09E2C = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				TARGETED_DEVICE_FAMILY = "4";
+				INFOPLIST_FILE = "Sources/Watch/Info.plist";
+				SKIP_INSTALL = "NO";
+				GENERATE_INFOPLIST_FILE = "NO";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				CODE_SIGN_STYLE = "Automatic";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				SWIFT_VERSION = "5.0";
+				PRODUCT_NAME = "WristMicWatch";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.wristmic.watch.watchkitapp";
+				SDKROOT = "watchos";
+				WATCHOS_DEPLOYMENT_TARGET = "10.0";
+			};
+		};
+		C3B27526EB065AA6B5FC5C8D = {
+			path = "WristMicAudio.driver";
+			isa = "PBXFileReference";
+			includeInIndex = "0";
+			explicitFileType = "wrapper.cfbundle";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		43ECF8A640E256C3B8AF8518 = {
+			isa = "PBXBuildFile";
+			fileRef = "936138C8F5315776A6D66ED9";
+		};
+		5EEDD77AA33456DF85E3B6AF = {
+			path = "WristMicWatch.app";
+			isa = "PBXFileReference";
+			includeInIndex = "0";
+			explicitFileType = "wrapper.application";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		83E72CE327225DDFB21E9ABE = {
+			path = "Receiver.swift";
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = "<group>";
+		};
+		EB7E6FCD0DE95853800083A5 = {
+			isa = "XCConfigurationList";
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+			buildConfigurations = (
+				"87B9248A669C59ECAAD09E2C",
+				"5F1364D4F1A15A2BA554EDC0",
+			);
+		};
+		E7A19C15750B5634882B6361 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.script.sh";
+			path = "WristMicMaintenance.sh";
+			sourceTree = "<group>";
+		};
+		99823E23D1BF5D45BE32A5D1 = {
+			isa = "PBXBuildFile";
+			fileRef = "E7A19C15750B5634882B6361";
+		};
+	};
+	rootObject = "AD699A092D105445813A7058";
+}

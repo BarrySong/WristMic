@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# Installer passes the destination volume as its third parameter. A package
+# installed for an offline volume must leave the current system alone.
+if [ "${3:-/}" = "/" ]; then
+    /bin/sh /Applications/WristMicMac.app/Contents/Resources/WristMicMaintenance.sh reload ||
+        /usr/bin/printf '%s\n' "WristMic installed. Core Audio reload pending."
+fi
+exit 0
