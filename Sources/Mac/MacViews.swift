@@ -179,7 +179,7 @@ private struct SetupWizard: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             InputMeter(level: model.level)
-                            Label("Apple Watch 麦克风", systemImage: "mic")
+                            Label("WristMicMac", systemImage: "mic")
                                 .font(.callout)
                         }
                         .frame(maxWidth: 410)

@@ -22,20 +22,17 @@
 
 ## 获取与使用
 
-1. 从 App Store 安装 Apple Watch 版，从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
-2. 将 Apple Watch 和 Mac 接入同一局域网。在手表上查找并选择 Mac，再在 Mac 端确认配对。
-3. 在手表上轻点“开始收音”，然后在 macOS 声音设置或 Typeless、OpenLess 等需要麦克风的应用中选择 WristMic 麦克风。
+1. 从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
+2. Apple Watch 版目前用于开发测试，通过 Xcode 安装到与 iPhone 配对的 Apple Watch。面向外部用户测试时可通过 TestFlight 分发，正式版计划上架 App Store。
+3. 将 Apple Watch 和 Mac 接入同一局域网。在手表上选择 Mac，并在 Mac 端确认配对。
+4. 在手表上轻点“开始收音”，再在 macOS 或语音应用中选择 WristMic 麦克风。
 
 如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 **发布渠道**：
-- Apple Watch 版上架 App Store。
+- Apple Watch 版目前通过 Xcode 安装测试；外部测试阶段可通过 TestFlight 分发，未来计划上架 App Store。
 - Mac 版安装包通过本仓库的 GitHub Releases 发布。
 
-<div align="center">
-  <img src="docs/screenshots/apple-watch-recording.png" alt="Apple Watch 上的 WristMic 收音界面" width="240">
-  <p>App Store上架中</p>
-</div>
 
 ## 为什么用 WristMic
 
