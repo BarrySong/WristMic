@@ -31,12 +31,12 @@
 如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 **发布渠道**：
-Apple Watch 版上架 App Store；
-Mac 版安装包通过本仓库的 GitHub Releases 发布。
+- Apple Watch 版上架 App Store。
+- Mac 版安装包通过本仓库的 GitHub Releases 发布。
 
 <div align="center">
   <img src="docs/screenshots/apple-watch-recording.png" alt="Apple Watch 上的 WristMic 收音界面" width="240">
-  <p>App Store上架中。</p>
+  <p>App Store上架中</p>
 </div>
 
 ## 为什么用 WristMic
