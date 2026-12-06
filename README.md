@@ -23,14 +23,25 @@
 ## 获取与使用
 
 1. 从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
-2. Apple Watch 版目前用于开发测试，通过 Xcode 安装到与 iPhone 配对的 Apple Watch。面向外部用户测试时可通过 TestFlight 分发，正式版计划上架 App Store。
+2. Apple Watch 版从本仓库获取源码，并由用户在自己的 Mac 上通过 Xcode 构建、签名和安装：
+   - 安装 Xcode 后克隆并打开项目：
+     ```sh
+     git clone https://github.com/BarrySong/WristMic.git
+     cd WristMic
+     open WristMic.xcodeproj
+     ```
+   - 在 Xcode 账号设置中登录自己的 Apple 账号；选择 `WristMicWatch` scheme 和已配对的 Apple Watch。
+   - 在 Watch target 的 **Signing & Capabilities** 中启用自动签名，并选择自己的 **Personal Team**。如遇到 Bundle Identifier 冲突，将 Watch target 的 Bundle Identifier 改成自己唯一的 ID。
+   - 按系统提示在配对的 iPhone 和 Apple Watch 上启用开发者模式，然后点击 **Run** 安装。
+
+   免费 Personal Team 可用于个人设备安装，不需要加入付费开发者计划。开发配置文件有效期为 7 天；到期后，在 Xcode 中重新构建并安装即可。详见 [Apple 个人设备安装说明](https://developer.apple.com/help/account/basics/about-your-developer-account/) 和 [开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)。
 3. 将 Apple Watch 和 Mac 接入同一局域网。在手表上选择 Mac，并在 Mac 端确认配对。
 4. 在手表上轻点“开始收音”，再在 macOS 或语音应用中选择 WristMic 麦克风。
 
 如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 **发布渠道**：
-- Apple Watch 版目前通过 Xcode 安装测试；外部测试阶段可通过 TestFlight 分发，未来计划上架 App Store。
+- Apple Watch 版源码通过本仓库公开，用户使用自己的 Apple 账号在 Xcode 中构建、签名并安装到自己的手表。
 - Mac 版安装包通过本仓库的 GitHub Releases 发布。
 
 

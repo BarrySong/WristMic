@@ -1100,8 +1100,8 @@ opened. The complete license is preserved in
           <text x="1078.8" y="132" class="t-muted" font-size="8" text-anchor="middle">Typeless · OpenLess · 其他应用</text>
         </g>
 
-        <g id="node-install_watch" data-node-id="install_watch" data-node-label="安装 Watch 端" tabindex="0" role="button" aria-label="聚焦安装 Watch 端，App Store, Apple Watch › 安装应用" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="App Store" data-node-context="Apple Watch › 安装应用">
-          <title>安装 Watch 端 · App Store · Apple Watch › 安装应用</title>
+        <g id="node-install_watch" data-node-id="install_watch" data-node-label="Watch 端安装" tabindex="0" role="button" aria-label="聚焦 Watch 端安装，GitHub 源码 · Xcode, Apple Watch › 安装应用" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="GitHub 源码 · Xcode" data-node-context="Apple Watch › 安装应用">
+          <title>Watch 端安装 · GitHub 源码 · Xcode · Apple Watch › 安装应用</title>
           <rect x="48" y="220" width="162" height="52" rx="8" class="c-mask"/>
           <rect x="48" y="220" width="162" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(54 226) scale(0.6875)">
@@ -1110,8 +1110,8 @@ opened. The complete license is preserved in
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="129" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">安装 Watch 端</text>
-          <text x="129" y="258" class="t-muted" font-size="8" text-anchor="middle">App Store</text>
+          <text data-node-label="" x="129" y="241" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Watch 端安装</text>
+          <text x="129" y="258" class="t-muted" font-size="8" text-anchor="middle">GitHub 源码 · Xcode</text>
         </g>
 
         <g id="node-pair_mac" data-node-id="pair_mac" data-node-label="查找并选择 Mac" tabindex="0" role="button" aria-label="聚焦查找并选择 Mac，两端连接同一局域网, Apple Watch › 配对设备" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="两端连接同一局域网" data-node-context="Apple Watch › 配对设备">
