@@ -2,9 +2,8 @@
 
 <div align="center">
   <img src="Sources/Mac/Assets.xcassets/AppIcon.appiconset/Icon-512.png" alt="WristMic 图标" width="112">
-  <p><strong>把 Apple Watch 变成 Mac 的系统麦克风。</strong></p>
-  <p>让 Typeless、OpenLess 和其他应用，直接把手表当成麦克风。</p>
-  <p><em>Turn your Apple Watch into a system microphone for Mac.</em></p>
+  <p><strong>将 Apple Watch 变成 Mac 的系统麦克风。</strong></p>
+
 </div>
 
 语音输入软件负责把声音变成文字或 Agent 指令。WristMic 解决的是声音从哪里进入 Mac：戴着 Apple Watch 开始收音，Mac 就会提供一个可供应用选择的虚拟麦克风。
@@ -15,7 +14,6 @@
 
 <div align="center">
   <img src="docs/media/wristmic-demo.gif" alt="WristMic 产品演示：Apple Watch 连接 Mac 并作为系统麦克风收音" width="800">
-  <p>把 Apple Watch 麦克风接入 Mac，Typeless、OpenLess 等语音应用即可直接使用。</p>
 </div>
 
 ## 架构图
