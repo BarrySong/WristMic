@@ -23,7 +23,7 @@
 ## 获取与使用
 
 1. 从本仓库的 GitHub Releases 下载并安装 Mac 版。首次安装虚拟音频输入驱动时，macOS 会请求管理员授权。
-2. Apple Watch 版从本仓库获取源码，并由用户在自己的 Mac 上通过 Xcode 构建、签名和安装：
+2. Apple Watch 版从本仓库获取源码，并由用户在自己的 Mac 上通过 Xcode 构建、签名和安装：（可以发给Agent软件帮你安装）
    - 安装 Xcode 后克隆并打开项目：
      ```sh
      git clone https://github.com/BarrySong/WristMic.git
@@ -41,7 +41,7 @@
 如果自动发现不可用，可在手表端输入 Mac 的局域网 IPv4 地址，并使用一次性验证码完成手动配对。
 
 **发布渠道**：
-- Apple Watch 版源码通过本仓库公开，用户使用自己的 Apple 账号在 Xcode 中构建、签名并安装到自己的手表。
+- Apple Watch 版源码通过本仓库公开，用户使用自己的 Apple 账号在 Xcode 中构建、签名并安装到自己的手表。（未来我会上架到苹果商店）
 - Mac 版安装包通过本仓库的 GitHub Releases 发布。
 
 
