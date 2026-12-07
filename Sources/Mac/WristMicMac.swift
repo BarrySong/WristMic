@@ -23,6 +23,7 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
     }()
     private let navigation = MacNavigation()
     private var window: NSWindow?
+    private var aboutWindow: NSWindow?
     private var statusItem: NSStatusItem?
     private var statusPopover: NSPopover?
     private var dailyContentHeight: CGFloat?
@@ -46,6 +47,9 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let app = NSMenu(title: "手腕麦克风")
+        let about = app.addItem(withTitle: "关于手腕麦克风", action: #selector(showAboutFromMenu), keyEquivalent: "")
+        about.target = self
+        app.addItem(.separator())
         let settings = app.addItem(withTitle: "设置", action: #selector(showMainFromMenu), keyEquivalent: ",")
         settings.target = self
         let setup = app.addItem(withTitle: "设置向导", action: #selector(showSetupFromMenu), keyEquivalent: "")
@@ -126,6 +130,24 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
         showSetup()
     }
 
+    @objc private func showAboutFromMenu() {
+        statusPopover?.performClose(nil)
+        if aboutWindow == nil {
+            let controller = NSHostingController(rootView: AboutView())
+            let aboutWindow = NSWindow(contentViewController: controller)
+            aboutWindow.title = "关于手腕麦克风"
+            aboutWindow.styleMask = [.titled, .closable]
+            aboutWindow.isOpaque = true
+            aboutWindow.backgroundColor = .white
+            aboutWindow.isReleasedWhenClosed = false
+            aboutWindow.setContentSize(NSSize(width: 300, height: 270))
+            aboutWindow.center()
+            self.aboutWindow = aboutWindow
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        aboutWindow?.makeKeyAndOrderFront(nil)
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if !hasVisibleWindows { showMain() }
         return true
@@ -163,7 +185,9 @@ final class MacDelegate: NSObject, NSApplicationDelegate {
         if window == nil {
             let content = MacWindowView(model: model, navigation: navigation,
                                         reloadDriver: reloadDriver, openInstaller: openInstaller,
-                                        uninstall: uninstall, onDailyHeightChange: updateDailyHeight)
+                                        uninstall: uninstall,
+                                        showAbout: { [weak self] in self?.showAboutFromMenu() },
+                                        onDailyHeightChange: updateDailyHeight)
             let controller = NSHostingController(rootView: content)
             let window = NSWindow(contentViewController: controller)
             window.title = "手腕麦克风"

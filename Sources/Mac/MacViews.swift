@@ -30,6 +30,7 @@ struct MacWindowView: View {
     let reloadDriver: () -> Void
     let openInstaller: () -> Void
     let uninstall: () -> Void
+    let showAbout: () -> Void
     let onDailyHeightChange: (CGFloat) -> Void
 
     var body: some View {
@@ -59,7 +60,7 @@ struct MacWindowView: View {
                             reloadDriver: reloadDriver, openInstaller: openInstaller)
             } else {
                 DailyView(model: model, showSetup: { navigation.step = .driver },
-                          uninstall: uninstall, onHeightChange: onDailyHeightChange)
+                          uninstall: uninstall, showAbout: showAbout, onHeightChange: onDailyHeightChange)
             }
         }
         .frame(minWidth: 680, minHeight: 350)
@@ -497,6 +498,7 @@ private struct DailyView: View {
     @ObservedObject var model: MacModel
     let showSetup: () -> Void
     let uninstall: () -> Void
+    let showAbout: () -> Void
     let onHeightChange: (CGFloat) -> Void
     @State private var showHelp = false
     @State private var confirmForget = false
@@ -560,6 +562,7 @@ private struct DailyView: View {
                             .buttonStyle(footerButtonStyle)
                             .accessibilityValue(showHelp ? "已展开" : "已收起")
                         Button("设置向导", action: showSetup).buttonStyle(footerButtonStyle)
+                        Button("关于", action: showAbout).buttonStyle(footerButtonStyle)
                     }
                     if showHelp {
                         Divider()
@@ -632,6 +635,58 @@ struct MacQuickMenu: View {
     }
 }
 
+struct AboutView: View {
+    private var versionText: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = info["CFBundleShortVersionString"] as? String ?? "未知"
+        if let build = info["CFBundleVersion"] as? String {
+            return "版本 \(version)（构建 \(build)）"
+        }
+        return "版本 \(version)"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 8)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 56, height: 56)
+                .accessibilityHidden(true)
+            Text("手腕麦克风")
+                .font(.system(size: 24, weight: .semibold))
+                .padding(.top, 10)
+            Text("将Apple Watch变成Mac的系统麦克风")
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.top, 6)
+            Text("Turn your Apple Watch into a system microphone for Mac")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            Text(versionText)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
+            SwiftUI.Link(destination: URL(string: "https://github.com/BarrySong/WristMic")!) {
+                Label("GitHub 仓库", systemImage: "arrow.up.right.square")
+                    .font(.system(size: 13, weight: .medium))
+            }
+            .padding(.top, 12)
+            Spacer(minLength: 8)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(width: 300, height: 270)
+        .background(.white)
+        .preferredColorScheme(.light)
+    }
+}
+
 struct InputMeter: View {
     let level: Double
     var spacing: CGFloat = 6
@@ -683,13 +738,14 @@ private struct MacActionStyle: ButtonStyle {
 #if DEBUG
 #Preview("Mac 首次设置") {
     MacWindowView(model: .preview(), navigation: MacNavigation(), reloadDriver: {}, openInstaller: {},
-                  uninstall: {}, onDailyHeightChange: { _ in })
+              uninstall: {}, showAbout: {}, onDailyHeightChange: { _ in })
 }
 
 #Preview("Mac 日常界面") {
     let navigation = MacNavigation()
     navigation.step = nil
     return MacWindowView(model: .preview(paired: true), navigation: navigation,
-                         reloadDriver: {}, openInstaller: {}, uninstall: {}, onDailyHeightChange: { _ in })
+                         reloadDriver: {}, openInstaller: {}, uninstall: {}, showAbout: {},
+                         onDailyHeightChange: { _ in })
 }
 #endif
