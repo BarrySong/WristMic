@@ -1,8 +1,63 @@
 import AVFAudio
 import Foundation
 import Network
+import Security
 import SwiftUI
 import WatchKit
+
+struct WatchPairedMac: Identifiable, Codable, Equatable {
+    var id: String
+    var name: String
+    var directHost: String?
+    var keyData: Data
+
+    var pairingKey: PairingKey? { PairingKey(stored: keyData) }
+}
+
+private enum WatchPairingStore {
+    private static let query: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: "com.wristmic.pairing",
+        kSecAttrAccount as String: "watch-mac-list"
+    ]
+
+    static func load() throws -> [WatchPairedMac] {
+        var search = query
+        search[kSecReturnData as String] = true
+        search[kSecMatchLimit as String] = kSecMatchLimitOne
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(search as CFDictionary, &item)
+        if status == errSecItemNotFound { return [] }
+        guard status == errSecSuccess, let data = item as? Data,
+              let records = try? JSONDecoder().decode([WatchPairedMac].self, from: data),
+              records.allSatisfy({ $0.pairingKey != nil }) else {
+            throw PairingKeychain.KeychainError(status: status == errSecSuccess ? errSecDecode : status)
+        }
+        return records
+    }
+
+    static func save(_ records: [WatchPairedMac]) throws {
+        guard !records.isEmpty else {
+            try remove()
+            return
+        }
+        let data = [kSecValueData as String: try JSONEncoder().encode(records)]
+        var status = SecItemUpdate(query as CFDictionary, data as CFDictionary)
+        if status == errSecItemNotFound {
+            var attributes = query.merging(data) { _, new in new }
+            attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            status = SecItemAdd(attributes as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { throw PairingKeychain.KeychainError(status: status) }
+    }
+
+    static func remove() throws {
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw PairingKeychain.KeychainError(status: status)
+        }
+    }
+}
 
 @MainActor
 final class WatchModel: ObservableObject {
@@ -14,6 +69,10 @@ final class WatchModel: ObservableObject {
     @Published private(set) var macName: String?
     @Published private(set) var detail: String?
     @Published private(set) var hasPaired = false
+    @Published private(set) var pairedMacs: [WatchPairedMac] = []
+    @Published private(set) var activeMacID: String?
+    @Published private(set) var nearbyMacIDs: Set<String> = []
+    @Published private(set) var selectionRequestID = 0
     private var code: PairingKey?
     private var canUseKeychain = true
     private let capture = Capture()
@@ -22,6 +81,7 @@ final class WatchModel: ObservableObject {
         self?.savePairing(key, mac: name, directHost: host)
     }
     private var browser: NWBrowser?
+    private var pairedMacBrowser: NWBrowser?
     private var link: Link?
     private var timer: Timer?
     private var generation = UUID()
@@ -36,6 +96,10 @@ final class WatchModel: ObservableObject {
     private var retryAfter: UInt64 = 0
     private var retryCount = 0
     private var endpoint: NWEndpoint?
+    private var discoveredPairedEndpoints: [String: NWEndpoint] = [:]
+    private var preferredMacID: String?
+    private var selectionResolved = false
+    private var selectionResolutionWork: DispatchWorkItem?
     private var connectedOnce = false
     private var receivedInputUnavailable = false
     private var sentAudio = false
@@ -46,16 +110,34 @@ final class WatchModel: ObservableObject {
     private var networkDenied = false
     #if DEBUG && targetEnvironment(simulator)
     private var simulatedSession = false
+    private var simulatedNearbyMacs = false
     #endif
 
     init(loadPairing: Bool = true) {
         guard loadPairing else { return }
         do {
-            code = try PairingKeychain.load()
-            hasPaired = code != nil
-            directHost = hasPaired ? UserDefaults.standard.string(forKey: "pairedMacAddress") : nil
-            macName = hasPaired ? UserDefaults.standard.string(forKey: "pairedMac") : nil
-            phase = hasPaired ? .idle : .unpaired
+            var records = try WatchPairingStore.load()
+            if records.isEmpty, let legacyKey = try PairingKeychain.load() {
+                let migrated = WatchPairedMac(
+                    id: UUID().uuidString,
+                    name: UserDefaults.standard.string(forKey: "pairedMac") ?? "Mac",
+                    directHost: UserDefaults.standard.string(forKey: "pairedMacAddress"),
+                    keyData: legacyKey.value
+                )
+                records = [migrated]
+                try WatchPairingStore.save(records)
+                try? PairingKeychain.remove()
+            }
+            pairedMacs = records
+            let savedID = UserDefaults.standard.string(forKey: "activePairedMacID")
+            if let savedID, let saved = records.first(where: { $0.id == savedID }) {
+                activate(saved, persistSelection: false)
+            } else if let first = records.first {
+                activate(first, persistSelection: true)
+            } else {
+                hasPaired = false
+                phase = .unpaired
+            }
         } catch {
             canUseKeychain = false
             phase = .failure
@@ -69,12 +151,58 @@ final class WatchModel: ObservableObject {
         model.phase = phase
         model.hasPaired = true
         model.macName = "工作室的 MacBook Pro"
+        let samples = [
+            WatchPairedMac(id: "preview-1", name: "工作室的 MacBook Pro", directHost: nil, keyData: Data(repeating: 1, count: 32)),
+            WatchPairedMac(id: "preview-2", name: "书房 Mac mini", directHost: nil, keyData: Data(repeating: 2, count: 32))
+        ]
+        model.pairedMacs = samples
+        model.activeMacID = samples[0].id
         if phase == .reconnecting {
             model.detail = "暂时连不上配对的 Mac，正在自动重试。"
         }
         #if targetEnvironment(simulator)
         model.simulatedSession = interactive
         #endif
+        return model
+    }
+
+    static func previewAutoSelection(_ scenario: String) -> WatchModel {
+        let model = WatchModel(loadPairing: false)
+        #if targetEnvironment(simulator)
+        model.simulatedNearbyMacs = true
+        #endif
+        let allRecords = [
+            WatchPairedMac(id: "preview-1", name: "工作室的 MacBook Pro", directHost: nil, keyData: Data(repeating: 1, count: 32)),
+            WatchPairedMac(id: "preview-2", name: "书房 Mac mini", directHost: nil, keyData: Data(repeating: 2, count: 32)),
+            WatchPairedMac(id: "preview-3", name: "会议室 iMac", directHost: nil, keyData: Data(repeating: 3, count: 32))
+        ]
+        let records: [WatchPairedMac]
+        switch scenario {
+        case "single": records = [allRecords[1]]
+        case "multiple": records = Array(allRecords.prefix(2))
+        default: records = allRecords
+        }
+        let selected = records[scenario == "switched" ? 2 : 0]
+        model.pairedMacs = records
+        model.activeMacID = selected.id
+        model.code = selected.pairingKey
+        model.hasPaired = true
+        model.macName = selected.name
+
+        switch scenario {
+        case "single":
+            model.nearbyMacIDs = [records[0].id]
+            model.phase = .idle
+        case "multiple":
+            model.nearbyMacIDs = Set(records.map(\.id))
+            model.phase = .idle
+        case "switched":
+            model.nearbyMacIDs = [records[0].id, records[1].id]
+            model.phase = .idle
+        default:
+            model.nearbyMacIDs = [records[1].id, records[2].id]
+            model.phase = .idle
+        }
         return model
     }
 
@@ -91,45 +219,150 @@ final class WatchModel: ObservableObject {
 
     private func savePairing(_ key: PairingKey, mac: String, directHost: String?) {
         do {
-            try PairingKeychain.save(key)
-            code = key
-            hasPaired = true
-            macName = mac
-            self.directHost = directHost
-            UserDefaults.standard.set(mac, forKey: "pairedMac")
-            UserDefaults.standard.set(directHost, forKey: "pairedMacAddress")
+            var records = pairedMacs
+            let matchingIndex: Int? = {
+                if let directHost,
+                   let index = records.firstIndex(where: { $0.directHost == directHost }) {
+                    return index
+                }
+                let sameName = records.indices.filter {
+                    records[$0].name.localizedCaseInsensitiveCompare(mac) == .orderedSame
+                }
+                if sameName.count == 1 { return sameName.first }
+                return sameName.first { records[$0].directHost == nil || directHost == nil }
+            }()
+            let id = matchingIndex.map { records[$0].id } ?? UUID().uuidString
+            let record = WatchPairedMac(id: id, name: mac, directHost: directHost, keyData: key.value)
+            if let matchingIndex {
+                records[matchingIndex] = record
+            } else {
+                records.append(record)
+            }
+            try WatchPairingStore.save(records)
+            try? PairingKeychain.remove()
+            canUseKeychain = true
+            pairedMacs = records
+            activate(record, persistSelection: true)
             phase = .idle
             detail = nil
         } catch {
+            phase = .failure
             detail = "无法保存连接信息。请解锁手表后重试。"
         }
     }
 
     func forget() {
-        guard !active else { return }
+        guard let activeMacID else { return }
+        removePairedMac(activeMacID)
+    }
+
+    func removePairedMac(_ id: String) {
+        guard !active, pairedMacs.contains(where: { $0.id == id }) else { return }
         #if DEBUG && targetEnvironment(simulator)
         if simulatedSession {
-            phase = .unpaired
-            hasPaired = false
-            macName = nil
+            pairedMacs.removeAll { $0.id == id }
+            nearbyMacIDs.remove(id)
+            if activeMacID == id {
+                activeMacID = nil
+                if let first = pairedMacs.first { selectMac(first.id) }
+                else { clearActiveMac() }
+            }
             return
         }
         #endif
         do {
-            try PairingKeychain.remove()
-            canUseKeychain = true
-            code = nil
-            hasPaired = false
-            macName = nil
-            UserDefaults.standard.removeObject(forKey: "pairedMac")
-            UserDefaults.standard.removeObject(forKey: "pairedMacAddress")
-            directHost = nil
-            phase = .unpaired
+            let records = pairedMacs.filter { $0.id != id }
+            try WatchPairingStore.save(records)
+            pairedMacs = records
+            nearbyMacIDs.remove(id)
+            if activeMacID == id {
+                if let next = records.first { selectMac(next.id) }
+                else { clearActiveMac() }
+            }
             detail = nil
         } catch {
             phase = .failure
-            detail = "无法删除配对信息。请解锁手表后重试。"
+            detail = "无法移除这台 Mac。请解锁手表后重试。"
         }
+    }
+
+    func selectMac(_ id: String) {
+        guard !active, let record = pairedMacs.first(where: { $0.id == id }) else { return }
+        activate(record, persistSelection: true)
+        phase = .idle
+        detail = nil
+    }
+
+    func startPairedMacDiscovery() {
+        guard !active, !pairedMacs.isEmpty else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        if simulatedNearbyMacs { return }
+        #endif
+        stopPairedMacDiscovery()
+
+        let browser = NWBrowser(for: .bonjour(type: AudioWire.serviceType, domain: "local."), using: .tcp)
+        pairedMacBrowser = browser
+        browser.stateUpdateHandler = { [weak self, weak browser] state in
+            MainActor.assumeIsolated {
+                guard let self, let browser, self.pairedMacBrowser === browser else { return }
+                if case .failed = state { self.nearbyMacIDs = [] }
+            }
+        }
+        browser.browseResultsChangedHandler = { [weak self, weak browser] results, _ in
+            MainActor.assumeIsolated {
+                guard let self, let browser, self.pairedMacBrowser === browser else { return }
+                self.nearbyMacIDs = Set(results.compactMap { result in
+                    guard case .service(let name, _, _, _) = result.endpoint else { return nil }
+                    return self.pairedMacs.first { $0.pairingKey?.serviceName == name }?.id
+                })
+            }
+        }
+        browser.start(queue: .main)
+    }
+
+    func stopPairedMacDiscovery() {
+        let browser = pairedMacBrowser
+        pairedMacBrowser = nil
+        browser?.cancel()
+    }
+
+    private func activate(_ record: WatchPairedMac, persistSelection: Bool) {
+        guard let key = record.pairingKey else { return }
+        code = key
+        activeMacID = record.id
+        hasPaired = true
+        macName = record.name
+        directHost = record.directHost
+        phase = .idle
+        if persistSelection {
+            UserDefaults.standard.set(record.id, forKey: "activePairedMacID")
+        }
+        UserDefaults.standard.set(record.name, forKey: "pairedMac")
+        UserDefaults.standard.set(record.directHost, forKey: "pairedMacAddress")
+    }
+
+    private func clearActiveMac() {
+        code = nil
+        activeMacID = nil
+        hasPaired = false
+        macName = nil
+        directHost = nil
+        UserDefaults.standard.removeObject(forKey: "activePairedMacID")
+        UserDefaults.standard.removeObject(forKey: "pairedMac")
+        UserDefaults.standard.removeObject(forKey: "pairedMacAddress")
+        phase = .unpaired
+        detail = nil
+    }
+
+    private func updateActiveMacName(_ name: String) {
+        macName = name
+        UserDefaults.standard.set(name, forKey: "pairedMac")
+        guard let activeMacID,
+              let index = pairedMacs.firstIndex(where: { $0.id == activeMacID }) else { return }
+        var records = pairedMacs
+        records[index].name = name
+        pairedMacs = records
+        try? WatchPairingStore.save(records)
     }
 
     func start() {
@@ -275,6 +508,12 @@ final class WatchModel: ObservableObject {
         lastReply = now
         connectedOnce = false
         networkDenied = false
+        endpoint = nil
+        discoveredPairedEndpoints.removeAll()
+        nearbyMacIDs = []
+        preferredMacID = pairedMacs.first(where: { $0.keyData == code.value })?.id ?? activeMacID
+        selectionResolved = false
+        selectionResolutionWork?.cancel()
         let browser = NWBrowser(for: .bonjour(type: AudioWire.serviceType, domain: "local."), using: .tcp)
         self.browser = browser
         browser.stateUpdateHandler = { [weak self, weak browser] state in
@@ -294,15 +533,30 @@ final class WatchModel: ObservableObject {
         browser.browseResultsChangedHandler = { [weak self, weak browser] results, _ in
             MainActor.assumeIsolated {
                 guard let self, let browser, self.browser === browser else { return }
-                self.endpoint = results.first { result in
-                    if case .service(let name, _, _, _) = result.endpoint { return name == code.serviceName }
-                    return false
-                }?.endpoint
-                self.tryConnect()
+                var found: [String: NWEndpoint] = [:]
+                for result in results {
+                    guard case .service(let name, _, _, _) = result.endpoint else { continue }
+                    let device = self.pairedMacs.first { device in
+                        guard let key = device.pairingKey else { return false }
+                        return key.serviceName == name
+                    }
+                    guard let device else { continue }
+                    found[device.id] = result.endpoint
+                }
+                self.discoveredPairedEndpoints = found
+                if self.selectionResolved {
+                    self.resolveNearbyTarget(reconnecting: self.phase == .reconnecting)
+                }
             }
         }
         browser.start(queue: .main)
-        tryConnect()
+        let selectionWork = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                self?.resolveNearbyTarget(reconnecting: reconnecting)
+            }
+        }
+        selectionResolutionWork = selectionWork
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: selectionWork)
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -310,11 +564,52 @@ final class WatchModel: ObservableObject {
         RunLoop.main.add(timer, forMode: .common)
     }
 
+    private func resolveNearbyTarget(reconnecting: Bool) {
+        guard link == nil else { return }
+        selectionResolved = true
+        selectionResolutionWork?.cancel()
+        selectionResolutionWork = nil
+
+        let available = pairedMacs.compactMap { device -> (WatchPairedMac, NWEndpoint)? in
+            guard let endpoint = discoveredPairedEndpoints[device.id] else { return nil }
+            return (device, endpoint)
+        }
+
+        let chosen: (WatchPairedMac, NWEndpoint)
+        nearbyMacIDs = Set(available.map { $0.0.id })
+        if available.count == 1 {
+            chosen = available[0]
+        } else if available.count > 1 {
+            guard let preferredMacID,
+                  let preferred = available.first(where: { $0.0.id == preferredMacID }) else {
+                selectionRequestID += 1
+                finish(.idle, preserveNearbyMacIDs: true)
+                return
+            }
+            chosen = preferred
+        } else {
+            // Bonjour may be unavailable even when the saved direct address still works.
+            endpoint = nil
+            phase = reconnecting ? .reconnecting : .connecting
+            tryConnect()
+            return
+        }
+
+        let (device, discoveredEndpoint) = chosen
+        if activeMacID != device.id {
+            activate(device, persistSelection: true)
+            preferredMacID = device.id
+        }
+        self.endpoint = discoveredEndpoint
+        phase = reconnecting ? .reconnecting : .connecting
+        tryConnect()
+    }
+
     private var now: UInt64 { DispatchTime.now().uptimeNanoseconds }
     private let second: UInt64 = 1_000_000_000
 
     private func tryConnect() {
-        guard link == nil, now >= retryAfter, let code else { return }
+        guard selectionResolved, link == nil, now >= retryAfter, let code else { return }
         var routes: [(NWEndpoint, Bool)] = []
         if let directHost {
             let target = NWEndpoint.hostPort(host: NWEndpoint.Host(directHost), port: AudioWire.directPort)
@@ -364,8 +659,7 @@ final class WatchModel: ObservableObject {
         switch frame.kind {
         case .welcome where !welcomed:
             guard let name = LinkText.decoded(frame.body) else { connectionLost(); return }
-            macName = name
-            UserDefaults.standard.set(name, forKey: "pairedMac")
+            updateActiveMacName(name)
             welcomed = true
             connectedOnce = true
             retryCount = 0
@@ -404,6 +698,7 @@ final class WatchModel: ObservableObject {
         retryCount += 1
         retryAfter = now + UInt64(delay) * second
         trimPending()
+        if selectionResolved { resolveNearbyTarget(reconnecting: true) }
     }
 
     private func tick() {
@@ -525,9 +820,15 @@ final class WatchModel: ObservableObject {
         #endif
     }
 
-    private func closeNetwork(reportStop: Bool) {
+    private func closeNetwork(reportStop: Bool, preserveNearbyMacIDs: Bool = false) {
         timer?.invalidate()
         timer = nil
+        selectionResolutionWork?.cancel()
+        selectionResolutionWork = nil
+        selectionResolved = false
+        discoveredPairedEndpoints.removeAll()
+        if !preserveNearbyMacIDs { nearbyMacIDs = [] }
+        preferredMacID = nil
         browser?.cancel()
         browser = nil
         endpoint = nil
@@ -546,11 +847,12 @@ final class WatchModel: ObservableObject {
         receivedInputUnavailable = false
     }
 
-    private func finish(_ phase: Phase, message: String? = nil, reportStop: Bool = false) {
+    private func finish(_ phase: Phase, message: String? = nil, reportStop: Bool = false,
+                        preserveNearbyMacIDs: Bool = false) {
         generation = UUID()
         capture.stop()
         capturing = false
-        closeNetwork(reportStop: reportStop)
+        closeNetwork(reportStop: reportStop, preserveNearbyMacIDs: preserveNearbyMacIDs)
         self.phase = phase
         detail = message
         if let message { trace(message) }

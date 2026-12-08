@@ -155,7 +155,7 @@ private struct SetupWizard: View {
 
                     VStack(alignment: .leading, spacing: 11) {
                         if step == .pair && waitingForConsent {
-                            Text("配对密钥会保存到 macOS 钥匙串，看到系统授权弹窗时请点「允许」。")
+                            Text("配对密钥会保存到 macOS 钥匙串，看到系统授权弹窗时请点「始终允许」。")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -330,7 +330,7 @@ private struct SetupWizard: View {
                 }
                 if model.pairingRecoveryNeeded {
                     Divider()
-                    Text("这台 Mac 有旧的配对记录。恢复时，请在 macOS 的钥匙串弹窗中点「允许」。")
+                    Text("这台 Mac 有旧的配对记录。恢复时，请在 macOS 的钥匙串弹窗中点「始终允许」。")
                         .font(.callout).foregroundStyle(.secondary)
                     action(model.recoveringPairing ? "正在恢复…" : "恢复已配对手表", model.recoverPairing)
                         .disabled(model.recoveringPairing)
@@ -501,6 +501,7 @@ private struct DailyView: View {
     let showAbout: () -> Void
     let onHeightChange: (CGFloat) -> Void
     @State private var showHelp = false
+    @State private var showAlwaysOnGuide = false
     @State private var confirmForget = false
 
     var body: some View {
@@ -561,6 +562,8 @@ private struct DailyView: View {
                         Button("故障排查") { showHelp.toggle() }
                             .buttonStyle(footerButtonStyle)
                             .accessibilityValue(showHelp ? "已展开" : "已收起")
+                        Button("手表常驻") { showAlwaysOnGuide = true }
+                            .buttonStyle(footerButtonStyle)
                         Button("设置向导", action: showSetup).buttonStyle(footerButtonStyle)
                         Button("关于", action: showAbout).buttonStyle(footerButtonStyle)
                     }
@@ -604,6 +607,203 @@ private struct DailyView: View {
         } message: {
             Text("重新配对时，也请先在手表上解除配对。")
         }
+        .sheet(isPresented: $showAlwaysOnGuide) {
+            WatchAlwaysOnTutorialView()
+        }
+    }
+}
+
+private struct WatchAlwaysOnTutorialView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private let ink = Color.black
+    private let path = "设置  >  通用  >  返回表盘"
+    private let explanation = "此时，手腕麦克风的 App 会常驻显示在 Apple Watch，避免 Apple Watch 垂腕或息屏后自动返回主页表盘。"
+    private let crownHint = "若需要回到主页面，只需按压表冠即可回到主页表盘。"
+    private let steps = ["点击自定义", "点击1小时后", "打开返回 App"]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            Divider().overlay(ink).padding(.horizontal, 28)
+            HStack(alignment: .top, spacing: 16) {
+                instructions
+                    .frame(width: 478)
+                screenshot
+                    .frame(width: 250)
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 8)
+            .padding(.bottom, 15)
+        }
+        .overlay(alignment: .topTrailing) {
+            Button { dismiss() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.black)
+                    .frame(width: 26, height: 26)
+                    .background(.white, in: Circle())
+                    .overlay(Circle().stroke(ink, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("关闭手表常驻指南")
+            .padding(.top, 12)
+            .padding(.trailing, 18)
+        }
+        .frame(width: 800, height: 440)
+        .background(.white)
+        .foregroundStyle(ink)
+        .preferredColorScheme(.light)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("手表常驻")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .frame(height: 18)
+                .background(.black, in: Capsule())
+                .padding(.bottom, 6)
+            Text("Apple Watch开启“返回APP”权限")
+                .font(.system(size: 18, weight: .bold))
+                .lineLimit(1)
+                .padding(.bottom, 3)
+            Text("让手腕麦克风在 Apple Watch 上保持显示")
+                .font(.system(size: 11))
+                .padding(.bottom, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 28)
+        .padding(.top, 18)
+    }
+
+    private var instructions: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("在 Apple Watch 或 iPhone Watch APP 中，依次打开：")
+                .font(.system(size: 12, weight: .medium))
+                .frame(height: 18, alignment: .leading)
+                .padding(.bottom, 4)
+
+            HStack(spacing: 0) {
+                Text("路径")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 60)
+                    .frame(maxHeight: .infinity)
+                    .background(.black)
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(path).font(.system(size: 12, weight: .semibold))
+                    Text(">  手腕麦克风 App").font(.system(size: 11, weight: .medium))
+                }
+                .padding(.leading, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: 56)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(ink, lineWidth: 1))
+            .padding(.bottom, 6)
+
+            HStack(spacing: 0) {
+                stepTile(0, width: 159)
+                Rectangle().fill(ink).frame(width: 1).padding(.vertical, 8)
+                stepTile(1, width: 159)
+                stepTile(2, width: 159)
+            }
+            .frame(width: 478, height: 76)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ink, lineWidth: 1))
+            .padding(.bottom, 8)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("开启后")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 9)
+                    .frame(height: 18)
+                    .background(.black, in: Capsule())
+                Text(explanation)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(.white)
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(ink, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .frame(height: 78)
+            .padding(.bottom, 8)
+
+            HStack(spacing: 14) {
+                Image(systemName: "applewatch")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.black)
+                    .frame(width: 28, height: 28)
+                    .background(.white, in: Circle())
+                Text(crownHint)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(height: 73)
+            .background(.black, in: RoundedRectangle(cornerRadius: 10))
+        }
+    }
+
+    private func stepTile(_ index: Int, width: CGFloat) -> some View {
+        let isActive = index == 2
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("0\(index + 1)")
+                .font(.system(size: 14, weight: .semibold))
+            Rectangle()
+                .fill(isActive ? .white : .black)
+                .frame(width: 24, height: 1)
+            Text(steps[index])
+                .font(.system(size: 12, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .foregroundStyle(isActive ? .white : .black)
+        .padding(.horizontal, 12)
+        .frame(width: width, height: 76, alignment: .leading)
+        .background(isActive ? .black : .white)
+        .clipped()
+    }
+
+    private var screenshot: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text("iPhone Watch App 设置示例")
+                .font(.system(size: 11, weight: .medium))
+                .frame(height: 18, alignment: .leading)
+            ZStack(alignment: .topLeading) {
+                Image("WatchAlwaysOnSettings")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 140, height: 304)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .position(x: 125, y: 152)
+
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(.white, lineWidth: 1.2)
+                    .frame(width: 129, height: 21)
+                    .position(x: 125, y: 211)
+
+                HStack(spacing: 0) {
+                    Text("03")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(.black, in: Circle())
+                    Rectangle().fill(.black).frame(width: 33, height: 2)
+                }
+                .position(x: 33.5, y: 211)
+            }
+            .frame(width: 250, height: 304)
+        }
     }
 }
 
@@ -639,9 +839,6 @@ struct AboutView: View {
     private var versionText: String {
         let info = Bundle.main.infoDictionary ?? [:]
         let version = info["CFBundleShortVersionString"] as? String ?? "未知"
-        if let build = info["CFBundleVersion"] as? String {
-            return "版本 \(version)（构建 \(build)）"
-        }
         return "版本 \(version)"
     }
 
@@ -672,9 +869,15 @@ struct AboutView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)
-            SwiftUI.Link(destination: URL(string: "https://github.com/BarrySong/WristMic")!) {
-                Label("GitHub 仓库", systemImage: "arrow.up.right.square")
-                    .font(.system(size: 13, weight: .medium))
+            HStack(spacing: 14) {
+                SwiftUI.Link(destination: URL(string: "https://github.com/BarrySong/WristMic")!) {
+                    Label("GitHub 仓库", systemImage: "arrow.up.right.square")
+                        .font(.system(size: 13, weight: .medium))
+                }
+                SwiftUI.Link(destination: URL(string: "https://xhslink.com/o/2gLH6dwY1y8")!) {
+                    Label("小红书", systemImage: "arrow.up.right.square")
+                        .font(.system(size: 13, weight: .medium))
+                }
             }
             .padding(.top, 12)
             Spacer(minLength: 8)

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "WatchAlwaysOnSettings.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

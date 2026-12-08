@@ -24,6 +24,10 @@ struct WristMicWatchApp: App {
             switch screen {
             case "unpaired": return .previewPairing(.preview(.idle))
             case "interactive": return .preview(.idle, interactive: true)
+            case "auto-single": return .previewAutoSelection("single")
+            case "auto-multiple": return .previewAutoSelection("multiple")
+            case "auto-ambiguous": return .previewAutoSelection("ambiguous")
+            case "auto-switched": return .previewAutoSelection("switched")
             case "pairing-search": return .previewPairing(.preview(.scanning))
             case "pairing-result": return .previewPairing(.preview(.choosing))
             case "pairing-results": return .previewPairing(.preview(.choosing, multiple: true))
@@ -47,7 +51,13 @@ struct WristMicWatchApp: App {
 
 private struct WatchHome: View {
     @ObservedObject var model: WatchModel
-    @State private var confirmUnpair = false
+    @State private var showPairingSettings: Bool = {
+        #if DEBUG && targetEnvironment(simulator)
+        ProcessInfo.processInfo.environment["WRISTMIC_PREVIEW_SHOW_SETTINGS"] == "1"
+        #else
+        false
+        #endif
+    }()
 
     var body: some View {
         Group {
@@ -57,15 +67,11 @@ private struct WatchHome: View {
                 setupPanel
             }
         }
-        .confirmationDialog("配对设置", isPresented: $confirmUnpair, titleVisibility: .visible) {
-            Button("解除配对", role: .destructive, action: model.forget)
-            Button("取消", role: .cancel) {}
-        } message: {
-            if let macName = model.macName {
-                Text("已配对：\(macName)\n解除配对后需要重新连接。")
-            } else {
-                Text("解除配对后需要重新连接 Mac。")
-            }
+        .sheet(isPresented: $showPairingSettings) {
+            PairingSettingsView(model: model)
+        }
+        .onChange(of: model.selectionRequestID) { _, _ in
+            showPairingSettings = true
         }
     }
 
@@ -109,7 +115,7 @@ private struct WatchHome: View {
                 .frame(maxWidth: .infinity)
                 .overlay(alignment: .trailing) {
                     if !model.active {
-                        Button(action: { confirmUnpair = true }) {
+                        Button(action: { showPairingSettings = true }) {
                             Image(systemName: "gearshape")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -191,6 +197,131 @@ private struct WatchHome: View {
         case .reconnecting, .interrupted, .failure: model.detail
         default: nil
         }
+    }
+}
+
+private struct PairingSettingsView: View {
+    @ObservedObject var model: WatchModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var deviceToRemove: WatchPairedMac?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(model.pairedMacs) { device in
+                        deviceRow(device)
+                    }
+
+                    NavigationLink {
+                        PairingDiscoveryPage(model: model)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Spacer(minLength: 0)
+                            Label("添加 Mac", systemImage: "plus")
+                            Spacer(minLength: 0)
+                        }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .foregroundStyle(.white)
+                            .background(.mint, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 8)
+            }
+            .navigationTitle("配对设备")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("完成") { dismiss() }
+                }
+            }
+        }
+        .onAppear { model.startPairedMacDiscovery() }
+        .onDisappear { model.stopPairedMacDiscovery() }
+        .alert("解除配对？", isPresented: Binding(
+            get: { deviceToRemove != nil },
+            set: { if !$0 { deviceToRemove = nil } }
+        )) {
+            Button("取消", role: .cancel) { deviceToRemove = nil }
+            Button("解除配对", role: .destructive) {
+                if let deviceToRemove { model.removePairedMac(deviceToRemove.id) }
+                deviceToRemove = nil
+            }
+        }
+    }
+
+    private func deviceRow(_ device: WatchPairedMac) -> some View {
+        let isCurrent = model.activeMacID == device.id
+        return HStack(spacing: 8) {
+            Button {
+                model.selectMac(device.id)
+                dismiss()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(device.name)
+                        .font(.body.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Spacer(minLength: 2)
+                    if model.nearbyMacIDs.contains(device.id) {
+                        Image(systemName: "wifi")
+                            .foregroundStyle(.mint)
+                            .accessibilityLabel("附近可连接")
+                    }
+                    if isCurrent {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.mint)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isCurrent)
+
+            Button {
+                deviceToRemove = device
+            } label: {
+                Image(systemName: "xmark.circle")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 30, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("解除与\(device.name)的配对")
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+private struct PairingDiscoveryPage: View {
+    @ObservedObject var model: WatchModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var pairedMacs = [WatchPairedMac]()
+
+    var body: some View {
+        ScrollView {
+            DiscoveryView(pairing: model.pairing)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 8)
+        }
+        .navigationTitle("添加 Mac")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("返回") { dismiss() }
+            }
+        }
+        .onChange(of: model.pairedMacs) { _, newValue in
+            guard pairedMacs != newValue else { return }
+            pairedMacs = newValue
+            dismiss()
+        }
+        .onAppear { pairedMacs = model.pairedMacs }
     }
 }
 
