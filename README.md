@@ -10,6 +10,11 @@
 
 使用 Typeless、OpenLess 或 Agent 语音输入时，不必再添置或摆放一支单独的麦克风。WristMic 把已经戴在手腕上的 Apple Watch 变成 Mac 的音频输入端；识别和 Agent 功能仍由你熟悉的应用完成。
 
+<p align="center">
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-14%2B-1f425f?style=flat-square&logo=apple&logoColor=white" />
+  <img alt="WatchOS" src="https://img.shields.io/badge/Windows-10%2B-0078d4?style=flat-square&logo=windows&logoColor=white" />
+</p>
+
 ## 产品演示
 
 <div align="center">
